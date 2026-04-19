@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniFlow - Stadium OS Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --glass-bg: rgba(20, 28, 47, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --neon-cyan: #00f3ff;
+            --neon-purple: #9d4edd;
+            --neon-green: #00e676;
+            --neon-red: #ff3366;
+            --text-main: #ffffff;
+            --text-muted: #8b9bb4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 243, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(157, 78, 221, 0.08), transparent 25%);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            margin: 20px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 20px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--text-main);
+            border-left: 4px solid var(--neon-cyan);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px 20px 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-radius: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+            border-radius: 30px;
+            color: var(--neon-green);
+            font-weight: 600;
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 230, 118, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--neon-cyan);
+        }
+
+        .stat-card:nth-child(2)::before { background: var(--neon-purple); }
+        .stat-card:nth-child(3)::before { background: var(--neon-green); }
+
+        .stat-title {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .stat-trend {
+            font-size: 14px;
+            color: var(--neon-green);
+            font-weight: 600;
+        }
+
+        /* Stadium Map Section */
+        .map-section {
+            grid-column: span 2;
+            grid-row: span 2;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stadium-container {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle, rgba(0,243,255,0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            border: 2px dashed rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotateMap 60s linear infinite;
+        }
+
+        @keyframes rotateMap {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .field {
+            width: 150px;
+            height: 250px;
+            background: rgba(20, 28, 47, 0.8);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+            position: relative;
+        }
+
+        .zone {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(0, 243, 255, 0.2);
+            border: 1px solid var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.5s ease;
+        }
+
+        .zone-n { top: -60px; left: 35px; }
+        .zone-s { bottom: -60px; left: 35px; }
+        .zone-e { right: -100px; top: 85px; }
+        .zone-w { left: -100px; top: 85px; }
+
+        .zone.alert {
+            background: rgba(255, 51, 102, 0.3);
+            border-color: var(--neon-red);
+            box-shadow: 0 0 20px var(--neon-red);
+            animation: alertPulse 1s infinite;
+        }
+
+        @keyframes alertPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* AI Alerts Feed */
+        .alerts-section {
+            grid-column: span 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .alerts-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .alert-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border-left: 3px solid var(--neon-cyan);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert-item.critical {
+            border-left-color: var(--neon-red);
+            background: rgba(255, 51, 102, 0.05);
+        }
+
+        .alert-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .alert-msg {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* AR Paths Simulation */
+        .ar-path {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .ar-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--neon-purple);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-purple);
+            opacity: 0;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar glass-panel">
+        <div class="logo-container">
+            <div class="logo-icon">O</div>
+            <div class="logo-text">OmniFlow</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                Control Center
+            </li>
+            <li class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Crowd Routing
+            </li>
+            <li class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Concessions AI
+            </li>
+            <li class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                AR Infrastructure
+            </li>
+            <li class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Settings
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="top-bar glass-panel">
+            <div class="header-title">
+                <h1>Live Operations</h1>
+                <p>Welcome back, Commander. All systems are operating normally.</p>
+            </div>
+            <div class="system-status">
+                <div class="pulse-dot"></div>
+                SYSTEM ONLINE
+            </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="dashboard-grid">
+            <div class="stat-card glass-panel">
+                <div class="stat-title">Current Attendance</div>
+                <div class="stat-value" id="attendance-count">
+                    68,402 <span class="stat-trend">↑ 92% Cap</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-title">Avg Concession Wait</div>
+                <div class="stat-value" id="wait-time">
+                    4m 12s <span class="stat-trend">↓ 15%</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-title">Crowd Energy Level</div>
+                <div class="stat-value" id="energy-level">
+                    94% <span class="stat-trend">⚡ Peak</span>
+                </div>
+            </div>
+
+            <!-- Stadium Map -->
+            <div class="map-section glass-panel">
+                <div class="section-header">
+                    <h2>Live AR Mesh & Crowd Density</h2>
+                    <div style="font-size: 14px; color: var(--text-muted)">Auto-updating via Edge Node Network</div>
+                </div>
+                <div class="stadium-container" id="stadium-map">
+                    <div class="field"></div>
+                    <div class="zone zone-n" id="zone-n">North Gate<br>42%</div>
+                    <div class="zone zone-s" id="zone-s">South Gate<br>89%</div>
+                    <div class="zone zone-e" id="zone-e">East VIP<br>20%</div>
+                    <div class="zone zone-w alert" id="zone-w">West Deck<br>98%</div>
+                </div>
+            </div>
+
+            <!-- AI Alerts -->
+            <div class="alerts-section glass-panel">
+                <h2>Predictive AI Engine</h2>
+                <div class="alerts-list" id="alerts-container">
+                    <div class="alert-item critical">
+                        <div class="alert-time">Just now</div>
+                        <div class="alert-msg"><strong>Bottleneck Detected:</strong> West Deck capacity exceeding safe limits. Redirecting incoming AR paths to South Gate.</div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-time">2 mins ago</div>
+                        <div class="alert-msg"><strong>Restock Alert:</strong> Section 112 Concessions running low on water. Auto-dispatching restock drone.</div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-time">5 mins ago</div>
+                        <div class="alert-msg"><strong>AR Optimization:</strong> Wait times at North restrooms decreased. Re-enabling standard wayfinding.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Real-time Dashboard Simulation
+
+        // 1. Live Number Updating
+        const attendanceEl = document.getElementById('attendance-count');
+        let currentAttendance = 68402;
+        
+        setInterval(() => {
+            // Fluctuate attendance slightly to look alive
+            const change = Math.floor(Math.random() * 5) - 2;
+            currentAttendance += change;
+            attendanceEl.innerHTML = `${currentAttendance.toLocaleString()} <span class="stat-trend">↑ 92% Cap</span>`;
+        }, 3000);
+
+        // 2. Zone Fluctuation
+        const zones = [
+            { id: 'zone-n', density: 42, name: 'North Gate' },
+            { id: 'zone-s', density: 89, name: 'South Gate' },
+            { id: 'zone-e', density: 20, name: 'East VIP' },
+            { id: 'zone-w', density: 98, name: 'West Deck', isAlert: true }
+        ];
+
+        setInterval(() => {
+            zones.forEach(zone => {
+                // Random walk for density
+                zone.density += Math.floor(Math.random() * 11) - 5;
+                if (zone.density > 100) zone.density = 100;
+                if (zone.density < 5) zone.density = 5;
+
+                const el = document.getElementById(zone.id);
+                el.innerHTML = `${zone.name}<br>${zone.density}%`;
+
+                if (zone.density > 90) {
+                    el.classList.add('alert');
+                    if (!zone.isAlert) {
+                        addAlert(`<strong>High Density Alert:</strong> ${zone.name} approaching maximum capacity. Applying predictive crowd dampening.`, true);
+                        zone.isAlert = true;
+                    }
+                } else {
+                    el.classList.remove('alert');
+                    if (zone.isAlert) {
+                        addAlert(`<strong>Flow Restored:</strong> ${zone.name} congestion cleared. Returning to normal routing.`, false);
+                        zone.isAlert = false;
+                    }
+                }
+            });
+        }, 2000);
+
+        // 3. Dynamic Alerts Feeds
+        const alertsContainer = document.getElementById('alerts-container');
+        
+        function addAlert(message, isCritical) {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = \`alert-item \${isCritical ? 'critical' : ''}\`;
+            alertDiv.innerHTML = \`
+                <div class="alert-time">\${timeStr}</div>
+                <div class="alert-msg">\${message}</div>
+            \`;
+            
+            alertsContainer.insertBefore(alertDiv, alertsContainer.firstChild);
+            
+            // Keep only last 6 alerts
+            if (alertsContainer.children.length > 6) {
+                alertsContainer.removeChild(alertsContainer.lastChild);
+            }
+        }
+
+        // Add random ambient alerts
+        const ambientAlerts = [
+            "<strong>VIP Arrival:</strong> Section A VIPs detected. Triggering personalized welcome AR sequences.",
+            "<strong>Energy Spike:</strong> Decibel meter peaked at 110dB. Awarding 'Hype Points' to Section 300.",
+            "<strong>Inventory:</strong> Zero-line pickup order #4092 fulfilled successfully.",
+            "<strong>Maintenance:</strong> Cleanliness sensors triggered in East Restrooms. Janitorial staff routed via shortest path.",
+            "<strong>Network:</strong> Edge computing node recalibrated for optimal AR overlay latency."
+        ];
+
+        setInterval(() => {
+            if (Math.random() > 0.6) {
+                const randomAlert = ambientAlerts[Math.floor(Math.random() * ambientAlerts.length)];
+                addAlert(randomAlert, false);
+            }
+        }, 6000);
+
+        // 4. AR Path Particles Simulation on Map
+        const stadiumContainer = document.getElementById('stadium-map');
+        
+        function createARParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'ar-dot';
+            
+            // Random start position around the edge
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 120 + Math.random() * 30;
+            const startX = Math.cos(angle) * radius;
+            const startY = Math.sin(angle) * radius;
+            
+            particle.style.left = \`calc(50% + \${startX}px)\`;
+            particle.style.top = \`calc(50% + \${startY}px)\`;
+            
+            stadiumContainer.appendChild(particle);
+            
+            // Animate to center (field)
+            const animation = particle.animate([
+                { transform: 'translate(0,0)', opacity: 0 },
+                { opacity: 1, offset: 0.2 },
+                { transform: \`translate(\${-startX * 0.8}px, \${-startY * 0.8}px)\`, opacity: 0 }
+            ], {
+                duration: 2000 + Math.random() * 2000,
+                easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+            });
+            
+            animation.onfinish = () => {
+                particle.remove();
+            };
+        }
+
+        setInterval(createARParticle, 300);
+
+    </script>
+</body>
+</html>
